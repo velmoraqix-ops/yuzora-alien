@@ -1,0 +1,52 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="404 - Halaman Tidak Ditemukan" description="Halaman yang dicari tidak ditemukan.">
+  <section class="notfound">
+    <div class="container notfound-inner">
+      <p class="eyebrow">404</p>
+      <p class="notfound-code" aria-hidden="true">404</p>
+      <h1 class="notfound-title">Halaman tidak ditemukan</h1>
+      <p class="notfound-desc">Halaman yang Anda cari tidak tersedia, sudah dipindahkan, atau tautannya salah.</p>
+      <div class="notfound-actions">
+        <a href="/" class="btn btn-primary">Kembali ke Beranda</a>
+        <a href="/edukasi" class="btn btn-secondary">Lihat Edukasi</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    min-height: calc(100vh - var(--header-h));
+    padding: calc(var(--header-h) + 72px) 0 80px;
+    background: #172833;
+    border-bottom: 1px solid #243D4A;
+    display: flex;
+    align-items: center;
+  }
+  .notfound-inner { max-width: 760px; }
+  .notfound-code {
+    margin: 10px 0 18px;
+    font-size: clamp(4.5rem, 12vw, 8rem);
+    line-height: 0.9;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: #2A4654;
+  }
+  .notfound-title {
+    margin: 0 0 16px;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #F2F8FA;
+  }
+  .notfound-desc {
+    margin: 0;
+    max-width: 560px;
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    line-height: 1.9;
+  }
+  .notfound-actions { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; }
+</style>

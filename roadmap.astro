@@ -1,0 +1,321 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { roadmapContent } from '../data/roadmap';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Roadmap' },
+];
+---
+<BaseLayout title="Roadmap" currentPath="/roadmap" description={`${roadmapContent.title} - ${roadmapContent.subtitle}`}>
+  <PageHero
+    eyebrow={roadmapContent.eyebrow}
+    title={roadmapContent.title}
+    description={roadmapContent.subtitle}
+  >
+    <p class="hero-brand">YUZORA <span class="hero-brand-accent">ALIEN</span></p>
+    <p class="hero-tagline">Beyond Art. Beyond Imagination.</p>
+  </PageHero>
+
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="roadmap-intro" aria-labelledby="roadmap-intro-title">
+      <p class="intro-eyebrow">Perjalanan 6 Fase</p>
+      <h2 id="roadmap-intro-title" class="intro-title">Arah Pengembangan Yuzora</h2>
+      <p class="intro-desc">
+        Roadmap ini menggambarkan langkah pengembangan proyek dari fondasi, pengenalan publik, komunitas, hingga ekosistem jangka panjang.
+      </p>
+    </section>
+
+    <section class="timeline" aria-label="Timeline Roadmap 2027">
+      <div class="timeline-line" aria-hidden="true"></div>
+      {roadmapContent.phases.map((phase, index) => (
+        <article class:list={['phase', { 'phase-right': index % 2 === 1 }]}>
+          <div class="phase-marker" aria-hidden="true">
+            <span class="phase-node"><span class="phase-node-inner"></span></span>
+          </div>
+          <div class="phase-card">
+            <div class="phase-top">
+              <span class="phase-index">0{index + 1}</span>
+              <span class="phase-label">{phase.phase}</span>
+            </div>
+            <h3 class="phase-title">{phase.title}</h3>
+            <p class="phase-desc">{phase.description}</p>
+            <ul class="phase-list">
+              {phase.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <p class="closing-eyebrow">The Future</p>
+      <h2 id="closing-title" class="closing-title">{roadmapContent.closingTitle}</h2>
+      <p class="closing-desc">{roadmapContent.closingDescription}</p>
+      <a href={roadmapContent.cta.href} class="btn btn-primary">{roadmapContent.cta.label}</a>
+      <p class="closing-disclaimer">
+        <span class="disclaimer-label">Catatan:</span> {roadmapContent.disclaimer}
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero-brand {
+    margin: 4px 0 0;
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: #F2F8FA;
+  }
+  .hero-brand-accent { color: #7DDDD4; }
+  .hero-tagline {
+    margin: 6px 0 0;
+    font-size: 1rem;
+    color: #A8BCC6;
+    letter-spacing: 0.02em;
+  }
+
+  .roadmap-intro {
+    max-width: 720px;
+    margin: 0 auto 48px;
+    text-align: center;
+  }
+  .intro-eyebrow {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7DDDD4;
+  }
+  .intro-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+    color: #F2F8FA;
+    letter-spacing: -0.02em;
+  }
+  .intro-desc {
+    margin: 0;
+    color: #A8BCC6;
+    line-height: 1.85;
+    font-size: 1.02rem;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 10px 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .timeline-line {
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #2E5666;
+    border-radius: 2px;
+  }
+  .phase {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 20px;
+    padding: 0 0 28px;
+    align-items: flex-start;
+  }
+  .phase:last-child { padding-bottom: 0; }
+  .phase-marker {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-top: 28px;
+    z-index: 2;
+  }
+  .phase-node {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #142430;
+    border: 2px solid #35C9BD;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 5px rgba(53,201,189,0.08);
+  }
+  .phase-node-inner {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #35C9BD;
+  }
+  .phase-card {
+    background: #15232D;
+    border: 1px solid #26404F;
+    border-radius: 16px;
+    padding: 28px 28px 26px;
+    transition: border-color 220ms ease, transform 220ms ease, background-color 220ms ease;
+  }
+  .phase-card:hover {
+    border-color: #3D6675;
+    transform: translateY(-2px);
+    background: #172833;
+  }
+  .phase-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .phase-index {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1;
+    color: rgba(53,201,189,0.28);
+    letter-spacing: -0.02em;
+    min-width: 52px;
+  }
+  .phase-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #8FEAE1;
+    background: rgba(53,201,189,0.1);
+    border: 1px solid rgba(53,201,189,0.28);
+    border-radius: 999px;
+  }
+  .phase-title {
+    margin: 0 0 8px;
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+    font-weight: 800;
+    color: #F2F8FA;
+    letter-spacing: 0.01em;
+  }
+  .phase-desc {
+    margin: 0 0 18px;
+    color: #7DDDD4;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+  .phase-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .phase-list li {
+    position: relative;
+    padding-left: 18px;
+    color: #A8BCC6;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+  .phase-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #35C9BD;
+    /* focus ring handled by global */
+  }
+
+  /* Closing */
+  .closing {
+    margin-top: 56px;
+    padding: 44px 32px;
+    background: rgba(53,201,189,0.04);
+    border: 1px solid #26404F;
+    border-radius: 20px;
+    text-align: center;
+  }
+  .closing-eyebrow {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7DDDD4;
+  }
+  .closing-title {
+    margin: 0 0 14px;
+    font-size: clamp(1.7rem, 4vw, 3rem);
+    font-weight: 800;
+    color: #F2F8FA;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .closing-desc {
+    margin: 0 auto 28px;
+    max-width: 640px;
+    color: #A8BCC6;
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+  .closing-disclaimer {
+    margin: 28px auto 0;
+    max-width: 760px;
+    padding: 16px 18px;
+    color: #A8BCC6;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #26404F;
+    border-radius: 12px;
+    text-align: left;
+  }
+  .disclaimer-label {
+    color: #7DDDD4;
+    font-weight: 700;
+  }
+
+  @media (min-width: 980px) {
+    .timeline-line { left: 50%; transform: translateX(-1px); }
+    .phase {
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+      gap: 0;
+      align-items: stretch;
+    }
+    .phase-marker {
+      grid-column: 2;
+      grid-row: 1;
+      padding-top: 34px;
+    }
+    .phase-card {
+      grid-column: 1;
+      grid-row: 1;
+      margin-right: 28px;
+    }
+    .phase-right .phase-card {
+      grid-column: 3;
+      margin-right: 0;
+      margin-left: 28px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .phase-card { padding: 22px 20px; }
+    .closing { padding: 32px 20px; }
+  }
+</style>

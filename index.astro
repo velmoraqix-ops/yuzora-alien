@@ -1,0 +1,338 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { homeContent } from '../data/home';
+import { categories, articles, getCategoryById, countArticlesByCategory } from '../data/education';
+import { faqContent } from '../data/faq';
+import { roadmapContent } from '../data/roadmap';
+import { socialLinks } from '../data/site';
+
+const featuredArticles = articles.slice(0, 3);
+const availableSocials = socialLinks.filter((s) => s.url);
+---
+<BaseLayout title="Home" currentPath="/">
+  <!-- HERO -->
+  <section class="home-hero">
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <p class="eyebrow">{homeContent.hero.eyebrow}</p>
+        <h1 class="hero-title">
+          <span class="hero-line">Beyond Art.</span>
+          <span class="hero-line hero-line-accent">Beyond Imagination.</span>
+        </h1>
+        <p class="hero-desc">{homeContent.hero.subtitle}</p>
+        <div class="hero-actions">
+          <a href={homeContent.hero.primaryCta.href} class="btn btn-primary">{homeContent.hero.primaryCta.label}</a>
+          <a href={homeContent.hero.secondaryCta.href} class="btn btn-secondary">{homeContent.hero.secondaryCta.label}</a>
+        </div>
+        <div class="hero-meta" aria-label="Fokus Yuzora">
+          <span>NFT</span><span class="meta-dot" aria-hidden="true"></span>
+          <span>Digital Art</span><span class="meta-dot" aria-hidden="true"></span>
+          <span>Web3 Education</span>
+        </div>
+      </div>
+
+      <aside class="hero-mark" aria-label="Identitas Yuzora">
+        <div class="hero-mark-inner">
+          <p class="mark-kicker">Creative Universe</p>
+          <p class="mark-brand">YUZORA<br /><span>ALIEN</span></p>
+          <div class="mark-rule" aria-hidden="true"></div>
+          <ul class="mark-list">
+            <li><span class="mark-index">01</span><span>Media</span></li>
+            <li><span class="mark-index">02</span><span>Art</span></li>
+            <li><span class="mark-index">03</span><span>Story</span></li>
+          </ul>
+          <p class="mark-note">Edukasi publik untuk NFT, Web3, dan budaya digital.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="section intro-section">
+    <div class="container intro-grid">
+      <div>
+        <p class="eyebrow">{homeContent.intro.eyebrow}</p>
+        <h2 class="intro-title">{homeContent.intro.title}</h2>
+      </div>
+      <div class="intro-body">
+        <p>{homeContent.intro.description}</p>
+        <a href={homeContent.intro.cta.href} class="text-link">{homeContent.intro.cta.label} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE EXPLORE -->
+  <section class="section section-alt">
+    <div class="container">
+      <SectionHeading
+        eyebrow={homeContent.explore.eyebrow}
+        title={homeContent.explore.title}
+        description={homeContent.explore.description}
+      />
+      <div class="explore-grid">
+        {homeContent.explore.items.map((item, i) => (
+          <article class="explore-item">
+            <div class="explore-top">
+              <span class="explore-index">0{i + 1}</span>
+              <div class="explore-icon" aria-hidden="true">
+                {item.icon === 'nft' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-4.5-4.5L9 18"></path></svg>
+                )}
+                {item.icon === 'chain' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="8" height="8" rx="2"></rect><rect x="14" y="10" width="8" height="8" rx="2"></rect><path d="M10 10h4M10 14h4"></path></svg>
+                )}
+                {item.icon === 'coin' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8c0 2.6-5 1.4-5 4 0 1 .9 1.8 2.5 1.8s2.5-.8 2.5-1.8"></path></svg>
+                )}
+                {item.icon === 'web3' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>
+                )}
+              </div>
+            </div>
+            <h3 class="explore-title">{item.title}</h3>
+            <p class="explore-desc">{item.description}</p>
+            <a href={item.href} class="text-link">Pelajari di Edukasi <span aria-hidden="true">→</span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION PREVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="edu-head">
+        <SectionHeading
+          eyebrow={homeContent.educationPreview.eyebrow}
+          title={homeContent.educationPreview.title}
+          description={homeContent.educationPreview.description}
+        />
+        <a href={homeContent.educationPreview.cta.href} class="btn btn-secondary edu-head-cta">{homeContent.educationPreview.cta.label}</a>
+      </div>
+
+      <div class="featured-list" aria-label="Artikel pilihan">
+        {featuredArticles.map((art, i) => (
+          <a class="featured-row" href={`/edukasi/${art.slug}`}>
+            <span class="featured-num">0{i + 1}</span>
+            <div class="featured-main">
+              <span class="featured-cat">{getCategoryById(art.category)?.shortTitle}</span>
+              <h3 class="featured-title">{art.title}</h3>
+              <p class="featured-desc">{art.description}</p>
+            </div>
+            <span class="featured-meta">{art.readingTime} menit</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="category-block">
+        <p class="sub-label">Kategori</p>
+        <div class="category-list">
+          {categories.map((cat) => (
+            <a class="category-row" href={`/edukasi?category=${cat.id}`}>
+              <span class="cat-name">{cat.title}</span>
+              <span class="cat-count">{countArticlesByCategory(cat.id)} artikel</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section section-alt">
+    <div class="container why-layout">
+      <SectionHeading
+        eyebrow={homeContent.why.eyebrow}
+        title={homeContent.why.title}
+        description={homeContent.why.description}
+      />
+      <ol class="why-list">
+        {homeContent.why.items.map((item, i) => (
+          <li class="why-row">
+            <span class="why-num">0{i + 1}</span>
+            <div class="why-content">
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ROADMAP PREVIEW -->
+  <section class="section">
+    <div class="container roadmap-layout">
+      <div class="roadmap-copy">
+        <SectionHeading
+          eyebrow={homeContent.roadmapPreview.eyebrow}
+          title={homeContent.roadmapPreview.title}
+          description={homeContent.roadmapPreview.description}
+        />
+        <a href={roadmapContent.cta.href} class="btn btn-primary">Lihat Roadmap</a>
+      </div>
+      <ul class="roadmap-list" aria-label="Fase roadmap">
+        {roadmapContent.phases.map((p, i) => (
+          <li class="roadmap-item">
+            <span class="phase-num">0{i + 1}</span>
+            <div>
+              <span class="phase-name">{p.title}</span>
+              <span class="phase-id">{p.description}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="section section-alt">
+    <div class="container community-layout">
+      <div class="community-copy">
+        <p class="eyebrow">Komunitas</p>
+        <h2 class="community-title">{homeContent.communityCta.title}</h2>
+        <p class="community-desc">{homeContent.communityCta.description}</p>
+        <div class="community-actions">
+          <a href={homeContent.communityCta.href} class="btn btn-primary">{homeContent.communityCta.cta.label}</a>
+          {availableSocials.map((s) => (
+            <a href={s.url} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+              <SocialIcon id={s.id} size={18} />
+              {s.label}<span class="sr-only">(buka di tab baru)</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="community-note">
+        <p class="note-label">Official channels</p>
+        <p class="note-text">Ikuti update visual, karakter, dan perkembangan Yuzora Alien lewat kanal resmi yang aktif.</p>
+        <div class="note-links">
+          {availableSocials.map((s) => (
+            <a href={s.url} target="_blank" rel="noopener noreferrer" class="note-link">{s.username} <span aria-hidden="true">↗</span></a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ PREVIEW -->
+  <section class="section">
+    <div class="container faq-layout">
+      <SectionHeading
+        eyebrow={faqContent.hero.eyebrow}
+        title={faqContent.hero.title}
+        description={faqContent.hero.description}
+      />
+      <div class="faq-preview-wrap">
+        <FaqAccordion items={faqContent.items} limit={3} />
+        <div class="faq-cta">
+          <a href="/faq" class="text-link">{homeContent.faqPreview.cta.label} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .home-hero { padding: calc(var(--header-h) + 56px) 0 40px; background: #172833; border-bottom: 1px solid #243D4A; }
+  .hero-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.55fr); gap: 40px; align-items: stretch; }
+  .hero-copy { padding: 24px 0 20px; max-width: 860px; }
+  .hero-title { margin: 0 0 24px; font-size: clamp(2.4rem, 6vw, 4.8rem); line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; color: #F2F8FA; }
+  .hero-line { display: block; }
+  .hero-line-accent { color: #9BDFD8; }
+  .hero-desc { margin: 0; max-width: 620px; font-size: 1.06rem; line-height: 1.95; color: var(--text-muted); }
+  .hero-actions { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .hero-meta { margin-top: 34px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; color: #8EA3AE; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #35C9BD; flex-shrink: 0; }
+  .hero-mark { border: 1px solid #2A4351; background: #13222C; padding: 28px; }
+  .hero-mark-inner { display: flex; flex-direction: column; }
+  .mark-kicker { margin: 0 0 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8EA3AE; }
+  .mark-brand { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 0.95; letter-spacing: -0.04em; font-weight: 800; color: #F2F8FA; }
+  .mark-brand span { color: #9BDFD8; }
+  .mark-rule { width: 100%; height: 1px; background: #2A4351; margin: 28px 0 20px; }
+  .mark-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .mark-list li { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: baseline; color: #DCECEF; font-size: 0.95rem; }
+  .mark-index { color: #7E98A5; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; }
+  .mark-note { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid #243D4A; color: var(--text-muted); font-size: 0.88rem; line-height: 1.75; max-width: 28ch; }
+
+  .intro-section { padding-top: 72px; padding-bottom: 72px; border-bottom: 1px solid #223947; }
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+  .intro-title { margin: 0; font-size: clamp(1.9rem, 4vw, 3.2rem); line-height: 1.12; letter-spacing: -0.035em; font-weight: 750; color: #F2F8FA; max-width: 620px; }
+  .intro-body p { margin: 0; color: var(--text-muted); font-size: 1.02rem; line-height: 1.95; max-width: 680px; }
+  .text-link { display: inline-flex; gap: 10px; align-items: center; margin-top: 22px; color: #9BDFD8; font-size: 0.92rem; font-weight: 600; text-decoration: none; }
+  .text-link:hover { color: #DCECEF; }
+
+  .section-alt { background: #142430; }
+  .explore-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid #29414F; }
+  .explore-item { padding: 28px 28px 28px 0; margin-right: 28px; border-bottom: 1px solid #29414F; }
+  .explore-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .explore-index { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.12em; color: #7E98A5; }
+  .explore-icon { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; color: #9BDFD8; border: 1px solid #2D4A58; background: transparent; }
+  .explore-title { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.3; color: #F2F8FA; font-weight: 700; }
+  .explore-desc { margin: 0 0 18px; color: var(--text-muted); font-size: 0.94rem; line-height: 1.85; max-width: 300px; }
+
+  .edu-head { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 10px; }
+  .edu-head-cta { flex-shrink: 0; margin-bottom: 10px; }
+  .featured-list { border-top: 1px solid #29414F; }
+  .featured-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 100px; gap: 24px; padding: 26px 0; border-bottom: 1px solid #29414F; text-decoration: none; align-items: start; transition: background-color var(--transition); }
+  .featured-row:hover .featured-title { color: #DCECEF; }
+  .featured-num { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.12em; color: #7E98A5; padding-top: 6px; }
+  .featured-cat { display: inline-block; margin-bottom: 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9BDFD8; }
+  .featured-title { margin: 0 0 10px; font-size: 1.35rem; line-height: 1.3; color: #F2F8FA; font-weight: 700; letter-spacing: -0.02em; }
+  .featured-desc { margin: 0; color: var(--text-muted); font-size: 0.94rem; line-height: 1.8; max-width: 760px; }
+  .featured-meta { text-align: right; color: #7E98A5; font-size: 0.82rem; padding-top: 8px; white-space: nowrap; }
+
+  .category-block { margin-top: 34px; }
+  .sub-label { margin: 0 0 14px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8EA3AE; }
+  .category-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; border-top: 1px solid #29414F; }
+  .category-row { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid #29414F; text-decoration: none; }
+  .category-row:hover .cat-name { color: #DCECEF; }
+  .cat-name { color: #D4E2E8; font-size: 0.95rem; line-height: 1.6; }
+  .cat-count { color: #7E98A5; font-size: 0.8rem; white-space: nowrap; }
+
+  .why-layout { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; align-items: start; }
+  .why-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #29414F; }
+  .why-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 18px; padding: 22px 0; border-bottom: 1px solid #29414F; }
+  .why-num { color: #7E98A5; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px; }
+  .why-content h3 { margin: 0 0 8px; color: #F2F8FA; font-size: 1.02rem; font-weight: 700; }
+  .why-content p { margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.85; max-width: 640px; }
+
+  .roadmap-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+  .roadmap-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #29414F; }
+  .roadmap-item { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 18px; padding: 20px 0; border-bottom: 1px solid #29414F; align-items: start; }
+  .phase-num { color: #9BDFD8; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.12em; padding-top: 4px; }
+  .phase-name { display: block; color: #F2F8FA; font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .phase-id { display: block; color: var(--text-muted); font-size: 0.86rem; line-height: 1.7; }
+
+  .community-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: end; }
+  .community-title { font-size: clamp(1.9rem, 3.8vw, 3rem); line-height: 1.15; margin: 0 0 18px; color: #F2F8FA; font-weight: 800; letter-spacing: -0.03em; max-width: 700px; }
+  .community-desc { color: var(--text-muted); margin: 0 0 28px; line-height: 1.9; max-width: 640px; }
+  .community-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .community-note { border-top: 1px solid #29414F; padding-top: 24px; }
+  .note-label { margin: 0 0 10px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8EA3AE; }
+  .note-text { margin: 0 0 18px; color: var(--text-muted); line-height: 1.85; font-size: 0.94rem; max-width: 360px; }
+  .note-links { display: flex; flex-direction: column; gap: 10px; }
+  .note-link { color: #D4E2E8; font-size: 0.92rem; text-decoration: none; }
+  .note-link:hover { color: #9BDFD8; }
+
+  .faq-layout { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; align-items: start; }
+  .faq-preview-wrap { min-width: 0; }
+  .faq-cta { margin-top: 20px; }
+
+  @media (max-width: 1100px) {
+    .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+    .explore-item { margin-right: 0; padding-right: 0; }
+  }
+  @media (max-width: 900px) {
+    .hero-layout, .intro-grid, .why-layout, .roadmap-layout, .community-layout, .faq-layout { grid-template-columns: 1fr; }
+    .hero-mark { max-width: 520px; }
+    .edu-head { flex-direction: column; align-items: start; }
+  }
+  @media (max-width: 720px) {
+    .explore-grid, .category-list { grid-template-columns: 1fr; }
+    .featured-row { grid-template-columns: 40px minmax(0, 1fr); }
+    .featured-meta { grid-column: 2; text-align: left; padding-top: 0; }
+    .home-hero { padding-top: calc(var(--header-h) + 34px); }
+  }
+</style>

@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { siteConfig, officialSocials } from '../data/site';
+import { communityContent } from '../data/community';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Komunitas' },
+];
+
+const instagram = officialSocials.find((s) => s.id === 'instagram');
+const tiktok = officialSocials.find((s) => s.id === 'tiktok');
+---
+<BaseLayout title="Komunitas" currentPath="/komunitas" description={communityContent.heroDescription}>
+  <PageHero
+    eyebrow={communityContent.eyebrow}
+    title={communityContent.heroTitle}
+    description={communityContent.heroDescription}
+  >
+    {instagram && (
+      <a href={instagram.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary social-cta">
+        <SocialIcon id="instagram" size={18} />
+        <span>Follow on Instagram</span>
+      </a>
+    )}
+    {tiktok && (
+      <a href={tiktok.url} target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-cta">
+        <SocialIcon id="tiktok" size={18} />
+        <span>Follow on TikTok</span>
+      </a>
+    )}
+  </PageHero>
+
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="community-intro" aria-labelledby="community-title">
+      <p class="brand-mark">YUZORA <span class="brand-mark-accent">ALIEN</span></p>
+      <p class="brand-tagline">{siteConfig.tagline}</p>
+      <p class="intro-copy">
+        Follow perjalanan Yuzora Aliens dan temukan berbagai karya, cerita, serta perkembangan proyek melalui kanal media sosial resmi kami.
+      </p>
+    </section>
+
+    <section class="social-main" aria-label="Kanal resmi Yuzora">
+      <SectionHeading
+        eyebrow="Kanal Resmi"
+        title="Ikuti Perjalanan Yuzora Aliens"
+        description="Dua kanal resmi yang aktif untuk mengikuti perkembangan karakter, cerita, dan karya Yuzora."
+        align="center"
+      />
+      <div class="official-grid">
+        {officialSocials.map((social) => (
+          <a href={social.url} target="_blank" rel="noopener noreferrer" class="official-card">
+            <div class="official-icon">
+              <SocialIcon id={social.id} size={28} />
+            </div>
+            <div class="official-body">
+              <p class="official-label">{social.label}</p>
+              <p class="official-name">{social.username}</p>
+              <p class="official-desc">
+                {social.id === 'instagram'
+                  ? 'Visual karakter, cerita proyek, dan update perjalanan Yuzora Aliens.'
+                  : 'Video singkat, momen kreatif, dan perkembangan proyek dalam format yang mudah diikuti.'}
+              </p>
+            </div>
+            <span class="official-action">
+              {social.id === 'instagram' ? 'Follow on Instagram' : 'Follow on TikTok'}
+              <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+      <p class="external-note">Tautan membuka tab baru ke akun resmi Yuzora Aliens.</p>
+    </section>
+
+    <section class="principles surface-alt" aria-labelledby="principles-title">
+      <div class="principles-inner">
+        <SectionHeading
+          eyebrow="Nilai Komunitas"
+          title="Ruang yang Nyaman untuk Belajar"
+          description="Prinsip sederhana agar komunitas tetap ramah, jelas, dan bermanfaat."
+          align="center"
+        />
+        <div class="principles-grid">
+          {communityContent.principles.map((p) => (
+            <div class="principle-card">
+              <h3 class="principle-title">{p.title}</h3>
+              <p class="principle-desc">{p.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="community-cta" aria-label="Ikuti kanal resmi">
+      <div class="cta-box">
+        <p class="cta-eyebrow">Ikuti Yuzora</p>
+        <h2 class="cta-title">Temukan Yuzora di Kanal Resmi</h2>
+        <p class="cta-desc">
+          Ikuti perjalanan Yuzora Aliens, lihat karya terbaru, dan pantau perkembangan proyek dari sumber resminya.
+        </p>
+        <div class="cta-actions">
+          {instagram && (
+            <a href={instagram.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary social-cta">
+              <SocialIcon id="instagram" size={18} />
+              <span>Follow on Instagram</span>
+            </a>
+          )}
+          {tiktok && (
+            <a href={tiktok.url} target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-cta">
+              <SocialIcon id="tiktok" size={18} />
+              <span>Follow on TikTok</span>
+            </a>
+          )}
+        </div>
+        <p class="cta-handle">Instagram {instagram?.username} <span class="dot" aria-hidden="true"></span> TikTok {tiktok?.username}</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .social-cta { gap: 10px; }
+  .community-intro {
+    max-width: 760px;
+    margin: 0 auto 40px;
+    text-align: center;
+  }
+  .brand-mark {
+    margin: 0;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #F2F8FA;
+  }
+  .brand-mark-accent { color: #7DDDD4; }
+  .brand-tagline {
+    margin: 8px 0 16px;
+    color: #7DDDD4;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .intro-copy {
+    margin: 0;
+    color: #A8BCC6;
+    font-size: 1.02rem;
+    line-height: 1.9;
+  }
+
+  .social-main { padding: 8px 0 56px; }
+  .official-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .official-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 32px 28px;
+    background: #15232D;
+    border: 1px solid #26404F;
+    border-radius: 18px;
+    text-decoration: none;
+    color: inherit;
+    min-height: 100%;
+    transition: transform 220ms ease, border-color 220ms ease, background-color 220ms ease;
+  }
+  .official-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(53,201,189,0.4);
+    background: #172833;
+  }
+  .official-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(53,201,189,0.1);
+    border: 1px solid rgba(53,201,189,0.25);
+    color: #7DDDD4;
+  }
+  .official-body { flex: 1; }
+  .official-label {
+    margin: 0 0 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #A8BCC6;
+  }
+  .official-name {
+    margin: 0 0 12px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #F2F8FA;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+  .official-desc {
+    margin: 0;
+    color: #A8BCC6;
+    font-size: 0.96rem;
+    line-height: 1.85;
+  }
+  .official-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #7DDDD4;
+    margin-top: auto;
+  }
+  .official-action .arrow { transition: transform 220ms ease; }
+  .official-card:hover .arrow { transform: translateX(5px); }
+  .external-note {
+    margin: 20px 0 0;
+    text-align: center;
+    color: #7E98A5;
+    font-size: 0.85rem;
+  }
+
+  .principles {
+    margin: 0 -24px;
+    padding: 64px 24px;
+    border-top: 1px solid #26404F;
+    border-bottom: 1px solid #26404F;
+  }
+  .principles-inner { max-width: 1040px; margin: 0 auto; }
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .principle-card {
+    padding: 24px 22px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid #26404F;
+    border-radius: 14px;
+  }
+  .principle-title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #F2F8FA;
+  }
+  .principle-desc {
+    margin: 0;
+    color: #A8BCC6;
+    font-size: 0.92rem;
+    line-height: 1.8;
+  }
+
+  .community-cta { padding: 64px 0 8px; }
+  .cta-box {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 44px 28px;
+    text-align: left;
+    background: #15232D;
+    border: 1px solid #2F5663;
+    border-radius: 20px;
+  }
+  .cta-eyebrow {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7DDDD4;
+  }
+  .cta-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+    color: #F2F8FA;
+  }
+  .cta-desc {
+    margin: 0 0 28px;
+    max-width: 620px;
+    color: #A8BCC6;
+    line-height: 1.85;
+    font-size: 1rem;
+  }
+  .cta-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .cta-handle {
+    margin: 20px 0 0;
+    color: #7E98A5;
+    font-size: 0.88rem;
+  }
+  .dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #35C9BD;
+    vertical-align: middle;
+    margin: 0 10px;
+  }
+
+  @media (max-width: 900px) {
+    .official-grid { grid-template-columns: 1fr; }
+    .principles-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .principles { margin: 0 -20px; padding: 52px 20px; }
+    .official-card { padding: 26px 22px; }
+    .cta-box { padding: 34px 20px; }
+  }
+</style>

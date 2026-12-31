@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { disclaimerContent } from '../data/disclaimer';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Disclaimer' },
+];
+---
+<BaseLayout title="Disclaimer" currentPath="/disclaimer" description={disclaimerContent.hero.description}>
+  <PageHero
+    eyebrow={disclaimerContent.hero.eyebrow}
+    title={disclaimerContent.hero.title}
+    description={disclaimerContent.hero.description}
+  />
+
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="disclaimer-content">
+      {disclaimerContent.sections.map((section) => (
+        <section class="disclaimer-section">
+          <h2 class="disclaimer-heading">{section.title}</h2>
+          <p class="disclaimer-text">{section.content}</p>
+        </section>
+      ))}
+    </div>
+
+    <div class="disclaimer-footer-note">
+      <p>
+        Dengan mengakses website ini, kamu memahami bahwa Yuzora AI adalah platform edukasi publik
+        dan bukan penyedia layanan keuangan.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .disclaimer-content {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .disclaimer-section {
+    padding: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .disclaimer-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #F2F8FA;
+    margin: 0 0 12px;
+  }
+  .disclaimer-text {
+    color: var(--text-muted);
+    line-height: 1.85;
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .disclaimer-footer-note {
+    max-width: 860px;
+    margin: 32px auto 0;
+    padding: 20px 24px;
+    border-left: 3px solid var(--purple);
+    background: rgba(53, 201, 189, 0.06);
+    border-radius: 0 10px 10px 0;
+  }
+  .disclaimer-footer-note p {
+    margin: 0;
+    color: #C9D7DE;
+    line-height: 1.75;
+    font-size: 0.95rem;
+  }
+</style>

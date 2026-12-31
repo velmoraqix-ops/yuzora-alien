@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { aboutContent } from '../data/about';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Tentang', href: '/tentang' },
+];
+---
+<BaseLayout title="Tentang Yuzora AI" currentPath="/tentang" description={aboutContent.description}>
+  <PageHero
+    eyebrow={aboutContent.hero.eyebrow}
+    title={aboutContent.hero.title}
+    description={aboutContent.hero.description}
+  />
+
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="about-section">
+      <SectionHeading
+        eyebrow={aboutContent.intro.eyebrow}
+        title={aboutContent.intro.title}
+        align="center"
+      />
+      <div class="intro-paragraphs">
+        {aboutContent.intro.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+
+    <div class="about-section">
+      <div class="card card-static">
+        <h2 class="card-title">{aboutContent.vision.title}</h2>
+        <p class="card-text">{aboutContent.vision.text}</p>
+      </div>
+    </div>
+
+    <div class="about-section">
+      <div class="card card-static">
+        <h2 class="card-title">{aboutContent.mission.title}</h2>
+        <ul class="mission-list">
+          {aboutContent.mission.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="about-section">
+      <SectionHeading
+        eyebrow="Fokus"
+        title={aboutContent.focus.title}
+        description={aboutContent.focus.description}
+      />
+      <div class="grid-4">
+        {aboutContent.focus.items.map((item) => (
+          <div class="card card-static">
+            <h3 class="focus-title">{item.title}</h3>
+            <p class="focus-desc">{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="about-section">
+      <SectionHeading title={aboutContent.values.title} />
+      <div class="grid-3">
+        {aboutContent.values.items.map((item) => (
+          <div class="card card-static">
+            <h3 class="value-title">{item.title}</h3>
+            <p class="value-desc">{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="about-section">
+      <div class="philosophy-box">
+        <h2>{aboutContent.philosophy.title}</h2>
+        <p>{aboutContent.philosophy.description}</p>
+      </div>
+    </div>
+
+    <div class="about-cta">
+      <h2>{aboutContent.cta.title}</h2>
+      <p>{aboutContent.cta.description}</p>
+      <div class="about-cta-buttons">
+        <a href={aboutContent.cta.primary.href} class="btn btn-primary">{aboutContent.cta.primary.label}</a>
+        <a href={aboutContent.cta.secondary.href} class="btn btn-secondary">{aboutContent.cta.secondary.label}</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-section { margin-bottom: 64px; }
+  .intro-paragraphs { max-width: 800px; margin: 24px auto 0; }
+  .intro-paragraphs p { color: var(--text-muted); line-height: 1.85; font-size: 0.98rem; margin: 0 0 16px; }
+  .card-title { font-size: 1.25rem; font-weight: 700; color: #F2F8FA; margin-bottom: 14px; }
+  .card-text { color: var(--text-muted); line-height: 1.8; margin: 0; font-size: 0.95rem; }
+  .mission-list { list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--text-muted); }
+  .mission-list li { line-height: 1.6; }
+  .focus-title, .value-title { font-size: 1.125rem; font-weight: 700; color: #F2F8FA; margin-bottom: 8px; }
+  .focus-desc, .value-desc { color: var(--text-muted); line-height: 1.75; font-size: 0.95rem; }
+  .philosophy-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  .philosophy-box h2 { font-size: 1.375rem; font-weight: 700; color: #F2F8FA; margin-bottom: 16px; }
+  .philosophy-box p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.85; margin: 0; }
+  .about-cta {
+    max-width: 900px;
+    margin: 80px auto 40px;
+    padding: 44px 32px;
+    background: #15232D;
+    border: 1px solid #2A4351;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .about-cta h2 { font-size: 2rem; font-weight: 800; color: #F2F8FA; margin-bottom: 14px; letter-spacing:-0.02em; }
+  .about-cta p { color: var(--text-muted); font-size: 1.02rem; line-height: 1.8; margin: 0; max-width: 620px; }
+  .about-cta-buttons { display: flex; justify-content: flex-start; gap: 14px; flex-wrap: wrap; }
+</style>

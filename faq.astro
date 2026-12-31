@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { faqContent } from '../data/faq';
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'FAQ' },
+];
+---
+<BaseLayout title="FAQ" currentPath="/faq" description={faqContent.hero.description}>
+  <PageHero
+    eyebrow={faqContent.hero.eyebrow}
+    title={faqContent.hero.title}
+    description={faqContent.hero.description}
+  />
+
+  <div class="container section">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="faq-section">
+      <SectionHeading
+        eyebrow="Pertanyaan Umum"
+        title="Pertanyaan yang Sering Ditanyakan"
+        description="Temukan jawaban atas pertanyaan umum seputar Yuzora AI dan ekosistem Web3."
+      />
+
+      <FaqAccordion items={faqContent.items} />
+
+      <div class="faq-feedback">
+        <div class="faq-feedback-copy">
+          <h3>Butuh pertanyaan lain?</h3>
+          <p>
+            Jika pertanyaanmu tidak ada di sini, kamu bisa cek kanal komunitas resmi Yuzora AI untuk pembaruan informasi.
+          </p>
+        </div>
+        <a href="/komunitas" class="btn btn-secondary">Lihat Komunitas</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .faq-section {
+    max-width: 860px;
+  }
+  .faq-feedback {
+    margin-top: 48px;
+    padding: 32px;
+    background: var(--bg-card);
+    border: 1px solid #2A4351;
+    border-radius: 14px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .faq-feedback-copy { max-width: 560px; }
+  .faq-feedback h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #F2F8FA;
+    margin-bottom: 12px;
+  }
+  .faq-feedback p {
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.8;
+  }
+  @media (max-width: 720px) {
+    .faq-feedback { align-items: flex-start; }
+  }
+</style>
