@@ -1,0 +1,337 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { articles, getCategoryById, getLevelLabel, getArticleBySlug } from '../../data/education';
+
+export function getStaticPaths() {
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const category = getCategoryById(article.category);
+const levelLabel = getLevelLabel(article.level);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Edukasi', href: '/edukasi' },
+  { label: category?.shortTitle || 'Kategori', href: `/edukasi?category=${article.category}` },
+  { label: article.title },
+];
+
+const toc = article.content.filter(
+  (b): b is Extract<typeof b, { type: 'heading' }> => b.type === 'heading',
+);
+const related = (article.relatedArticles || []).map((s) => getArticleBySlug(s)).filter(Boolean);
+const prev = article.previousArticle ? getArticleBySlug(article.previousArticle) : null;
+const next = article.nextArticle ? getArticleBySlug(article.nextArticle) : null;
+
+function formatDate(iso: string) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00Z');
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: article.title,
+  description: article.description,
+  datePublished: article.created,
+  dateModified: article.updatedAt,
+  inLanguage: 'id',
+  author: { '@type': 'Organization', name: 'Yuzora AI' },
+  publisher: { '@type': 'Organization', name: 'Yuzora AI' },
+};
+---
+<BaseLayout title={article.title} currentPath="/edukasi" description={article.description} ogType="article" schema={articleSchema}>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <section class="article-hero">
+    <div class="container article-hero-inner">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="article-meta">
+        <span class="badge badge-purple">{category?.title || article.category}</span>
+        <span class="badge">{levelLabel}</span>
+        <span class="meta-time">{article.readingTime} menit baca</span>
+        <span class="meta-time">Diperbarui: {formatDate(article.updatedAt)}</span>
+      </div>
+      <h1 class="article-hero-title">{article.title}</h1>
+      <p class="article-hero-desc">{article.description}</p>
+    </div>
+  </section>
+
+  <div class="container section-sm">
+    <div class="article-layout">
+      <aside class="toc" aria-labelledby="toc-heading">
+        <div class="toc-inner">
+          <p id="toc-heading" class="toc-title">Daftar Isi</p>
+          {toc.length > 0 ? (
+            <ul class="toc-list">
+              {toc.map((h) => (
+                <li class:list={['toc-item', { sub: h.level === 3 }]}>
+                  <a class="toc-link" href={`#${h.id}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="toc-empty">Tidak ada bagian.</p>
+          )}
+        </div>
+      </aside>
+
+      <article class="article-body">
+        <div class="prose">
+          {article.content.map((block) => {
+            if (block.type === 'heading') {
+              if (block.level === 2) return <h2 id={block.id} class="content-h2">{block.text}</h2>;
+              return <h3 id={block.id} class="content-h3">{block.text}</h3>;
+            }
+            if (block.type === 'paragraph') return <p>{block.text}</p>;
+            if (block.type === 'list') {
+              return block.ordered ? (
+                <ol class="content-list ordered">{block.items.map((it) => <li>{it}</li>)}</ol>
+              ) : (
+                <ul class="content-list">{block.items.map((it) => <li>{it}</li>)}</ul>
+              );
+            }
+            if (block.type === 'table') {
+              return (
+                <div class="table-wrap">
+                  <table class="content-table">
+                    <thead>
+                      <tr>{block.headers.map((h) => <th scope="col">{h}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            }
+            if (block.type === 'note') {
+              return (
+                <div class="callout note">
+                  {block.title && <p class="callout-title">{block.title}</p>}
+                  <p class="callout-text">{block.text}</p>
+                </div>
+              );
+            }
+            if (block.type === 'warning') {
+              return (
+                <div class="callout warning">
+                  {block.title && <p class="callout-title">{block.title}</p>}
+                  <p class="callout-text">{block.text}</p>
+                </div>
+              );
+            }
+            if (block.type === 'quote') {
+              return <blockquote class="content-quote">{block.text}</blockquote>;
+            }
+            return null;
+          })}
+        </div>
+
+        <section class="article-block" aria-labelledby="takeaways-heading">
+          <h2 id="takeaways-heading" class="block-title">Key Takeaways</h2>
+          <ul class="takeaways-list">
+            {article.keyTakeaways.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section class="article-block" aria-labelledby="refs-heading">
+          <h2 id="refs-heading" class="block-title">Referensi</h2>
+          <ul class="refs-list">
+            {article.references.map((ref) => (
+              <li>
+                <a href={ref.url} target="_blank" rel="noopener noreferrer" class="ref-link">
+                  {ref.title}
+                  <span class="ref-source"> dari {ref.source}</span>
+                  <span class="sr-only">(buka di tab baru)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {related.length > 0 && (
+          <section class="article-block" aria-labelledby="related-heading">
+            <h2 id="related-heading" class="block-title">Artikel Terkait</h2>
+            <div class="related-grid">
+              {related.map((r) => (
+                <a class="related-card" href={`/edukasi/${r.slug}`}>
+                  <span class="related-label">{getCategoryById(r.category)?.shortTitle || r.category}</span>
+                  <span class="related-title">{r.title}</span>
+                  <span class="related-desc">{r.description}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div class="article-disclaimer">
+          <p><strong>Catatan edukasi:</strong> Materi ini disediakan untuk tujuan edukasi dan informasi umum. Konten ini bukan merupakan rekomendasi investasi, nasihat keuangan, atau nasihat hukum. NFT, cryptocurrency, dan teknologi blockchain memiliki risiko yang perlu dipahami sebelum digunakan.</p>
+        </div>
+
+        <nav class="article-nav" aria-label="Navigasi artikel">
+          <div class="article-nav-inner">
+            {prev ? (
+              <a class="nav-prevnext prev" href={`/edukasi/${prev.slug}`}>
+                <span class="nav-label">← Sebelumnya</span>
+                <span class="nav-title">{prev.title}</span>
+              </a>
+            ) : <span aria-hidden="true"></span>}
+            {next ? (
+              <a class="nav-prevnext next" href={`/edukasi/${next.slug}`}>
+                <span class="nav-label">Berikutnya →</span>
+                <span class="nav-title">{next.title}</span>
+              </a>
+            ) : <span aria-hidden="true"></span>}
+          </div>
+          <div class="article-nav-back">
+            <a href="/edukasi" class="btn btn-secondary btn-sm">Kembali ke Semua Edukasi</a>
+          </div>
+        </nav>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: #35C9BD;
+    z-index: 190;
+    pointer-events: none;
+    transition: width 80ms linear;
+  }
+
+  .article-hero { padding: calc(var(--header-h) + 52px) 0 52px; background: #172833; border-bottom: 1px solid #243D4A; position: relative; overflow: hidden; }
+  .article-hero-inner { position: relative; z-index: 2; }
+  .article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .meta-time { font-size: 0.85rem; color: var(--text-muted); }
+  .article-hero-title { font-size: clamp(1.9rem, 5vw, 3.1rem); line-height: 1.14; font-weight: 800; color: #F2F8FA; margin: 0 0 18px; max-width: 920px; letter-spacing: -0.03em; }
+  .article-hero-desc { font-size: 1.04rem; line-height: 1.9; color: var(--text-muted); max-width: 760px; margin: 0; }
+
+  .article-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .toc { position: sticky; top: calc(var(--header-h) + 24px); }
+  .toc-inner { padding: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; }
+  .toc-title { margin: 0 0 14px; font-size: 0.82rem; font-weight: 700; color: #F2F8FA; letter-spacing: 0.02em; }
+  .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .toc-item.sub { padding-left: 12px; }
+  .toc-link { color: var(--text-muted); text-decoration: none; font-size: 0.86rem; line-height: 1.6; display: block; transition: color var(--dur-control) var(--ease-out), border-color var(--dur-control) var(--ease-out); border-left: 2px solid transparent; padding-left: 8px; margin-left: -10px; }
+  .toc-link:hover { color: #DCECEF; }
+  .toc-link.active { color: #F2F8FA; border-left-color: var(--purple); }
+  .toc-empty { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+
+  .article-body { min-width: 0; max-width: 820px; }
+  .prose p { margin: 0 0 1.2em; color: #C9D7DE; line-height: 1.9; font-size: 1rem; }
+  .content-h2 { margin: 2em 0 0.7em; font-size: 1.55rem; line-height: 1.3; color: #F2F8FA; font-weight: 700; letter-spacing: -0.01em; scroll-margin-top: calc(var(--header-h) + 24px); }
+  .content-h3 { margin: 1.6em 0 0.6em; font-size: 1.18rem; line-height: 1.4; color: #EDF4F7; font-weight: 700; scroll-margin-top: calc(var(--header-h) + 24px); }
+  .prose > :first-child { margin-top: 0; }
+  .content-list { margin: 0 0 1.25em; padding-left: 1.4em; color: #C9D7DE; line-height: 1.85; }
+  .content-list li { margin-bottom: 0.55em; }
+  .content-list.ordered { list-style: decimal; }
+  .content-list:not(.ordered) { list-style: disc; }
+
+  .table-wrap { overflow-x: auto; margin: 0 0 1.5em; border: 1px solid var(--border); border-radius: 12px; }
+  .content-table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.92rem; }
+  .content-table th, .content-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.7; }
+  .content-table th { background: rgba(53,201,189,0.08); color: #F2F8FA; font-weight: 700; }
+  .content-table td { color: #C9D7DE; }
+  .content-table tr:last-child td { border-bottom: none; }
+
+  .callout { margin: 0 0 1.4em; padding: 18px 20px; border-radius: 12px; border-left: 4px solid transparent; }
+  .callout.note { background: rgba(117,207,240,0.06); border-color: rgba(117,207,240,0.22); border-left-color: var(--blue); }
+  .callout.warning { background: rgba(245,158,11,0.06); border-left-color: #f59e0b; border-color: rgba(245,158,11,0.28); border-left-color: #f59e0b; }
+  .callout-title { margin: 0 0 6px; font-weight: 700; color: #F2F8FA; font-size: 0.95rem; }
+  .callout-text { margin: 0; color: #D7E6EA; line-height: 1.75; font-size: 0.94rem; }
+  .content-quote { margin: 0 0 1.4em; padding: 16px 20px; border-left: 3px solid var(--purple); background: rgba(53,201,189,0.06); color: #D7E6EA; line-height: 1.8; border-radius: 0 10px 10px 0; }
+
+  .article-block { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border); }
+  .block-title { margin: 0 0 16px; font-size: 1.3rem; color: #F2F8FA; font-weight: 700; }
+  .takeaways-list { margin: 0; padding-left: 1.2em; color: #C9D7DE; line-height: 1.85; }
+  .takeaways-list li { margin-bottom: 8px; }
+  .refs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .ref-link { color: #9BDFD8; text-decoration: none; line-height: 1.7; font-size: 0.95rem; }
+  .ref-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ref-source { color: var(--text-muted); }
+
+  .related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .related-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; text-decoration: none; transition: border-color var(--dur-control) var(--ease-out), transform var(--dur-control) var(--ease-out), background-color var(--dur-control) var(--ease-out); }
+  .related-card:hover { border-color: rgba(53,201,189,0.35); transform: translateY(-2px); }
+  .related-label { font-size: 0.72rem; font-weight: 700; color: var(--purple-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .related-title { color: #F2F8FA; font-weight: 700; line-height: 1.4; font-size: 1rem; }
+  .related-desc { color: var(--text-muted); font-size: 0.86rem; line-height: 1.7; }
+
+  .article-disclaimer { margin-top: 36px; padding: 18px 20px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; }
+  .article-disclaimer p { margin: 0; color: #cfcfd6; font-size: 0.88rem; line-height: 1.8; }
+  .article-disclaimer strong { color: #F2F8FA; }
+
+  .article-nav { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border); }
+  .article-nav-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .nav-prevnext { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; text-decoration: none; transition: border-color var(--dur-control) var(--ease-out), background-color var(--dur-control) var(--ease-out), transform var(--dur-control) var(--ease-out); min-height: 100%; }
+  .nav-prevnext:hover { border-color: #3D6675; background: #172833; }
+  .nav-prevnext.next { text-align: right; }
+  .nav-label { font-size: 0.78rem; color: var(--purple-soft); font-weight: 700; }
+  .nav-title { color: #DCE8EC; font-size: 0.92rem; line-height: 1.6; font-weight: 500; }
+  .article-nav-back { margin-top: 20px; }
+
+  @media (max-width: 980px) {
+    .article-layout { grid-template-columns: 1fr; gap: 24px; }
+    .toc { position: static; }
+  }
+  @media (max-width: 700px) {
+    .related-grid, .article-nav-inner { grid-template-columns: 1fr; }
+    .nav-prevnext.next { text-align: left; }
+  }
+</style>
+
+<script>
+  function initArticleProgress() {
+    const bar = document.getElementById('reading-progress');
+    const tocLinks = Array.from(document.querySelectorAll('.toc-link')) as HTMLAnchorElement[];
+    if (!bar && tocLinks.length === 0) return;
+    if ((bar as HTMLElement | null)?.dataset.bound === 'true') return;
+    if (bar) (bar as HTMLElement).dataset.bound = 'true';
+
+    const hero = document.querySelector('.article-hero') as HTMLElement | null;
+    const headings = Array.from(document.querySelectorAll('.content-h2, .content-h3')) as HTMLElement[];
+
+    function onScroll() {
+      if (bar) {
+        const heroH = hero ? hero.offsetHeight : 0;
+        const scrolled = window.scrollY - heroH;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight - heroH;
+        const pct = height > 0 ? Math.min(100, Math.max(0, (scrolled / height) * 100)) : 0;
+        bar.style.width = pct + '%';
+      }
+
+      if (tocLinks.length > 0 && headings.length > 0) {
+        const marker = window.scrollY + 140;
+        let currentId = headings[0].id;
+        for (const h of headings) {
+          if (h.offsetTop <= marker) currentId = h.id;
+          else break;
+        }
+        tocLinks.forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+        });
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+  }
+
+  initArticleProgress();
+  document.addEventListener('astro:page-load', initArticleProgress);
+</script>
